@@ -10,7 +10,7 @@ namespace OpenMeteoWPF
     public partial class MainWindow : Window
     {
         Hetnapos hetnapos = null;
-        string hetnaposurl = "https://open-meteo.com/en/docs?latitude=48.0403&longitude=20.9025&hourly=temperature_2m,rain&timezone=auto";
+        string hetnaposurl = "https://api.open-meteo.com/v1/forecast?latitude=48.0403&longitude=20.9025&hourly=temperature_2m,precipitation&timezone=auto";
 
         public MainWindow()
         {
@@ -49,6 +49,21 @@ namespace OpenMeteoWPF
                 int index = ora.SelectedIndex + (nap.SelectedIndex * 24);
                 fok.Content = hetnapos.hourly.temperature_2m[index] + " °C";
             }
+            var napiHo = hetnapos.hourly.temperature_2m.Skip(nap.SelectedIndex * 24).Take(24).ToList();
+            var napiEso = hetnapos.hourly.precipitation.Skip(nap.SelectedIndex * 24).Take(24).ToList();
+
+            double max = napiHo.Max();
+            double min = napiHo.Min();
+            int maxOra = napiHo.IndexOf(max);
+            int minOra = napiHo.IndexOf(min);
+            double osszEso = napiEso.Sum();
+            int esosOrak = napiEso.Count(e => e > 0);
+
+            osszefoglalo.Text =
+                $"Napi összefoglaló ({nap.SelectedItem})\n\n" +
+                $"Legmelegebb: {max} °C ({maxOra}:00)\n" +
+                $"Leghidegebb: {min} °C ({minOra}:00)\n" +
+                $"Csapadék: {osszEso:0.0} mm, {esosOrak} órán át esik";
         }
 
         private void napChanged(object sender, SelectionChangedEventArgs e)
